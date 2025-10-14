@@ -4,6 +4,8 @@ import br.com.clinicaMedica.demo.domain.commons.valuesObjects.CPF;
 import br.com.clinicaMedica.demo.domain.commons.valuesObjects.EmailUsuario;
 import br.com.clinicaMedica.demo.domain.commons.valuesObjects.Endereco;
 import br.com.clinicaMedica.demo.domain.consulta.Consulta;
+import br.com.clinicaMedica.demo.domain.consulta.StatusConsulta;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -15,7 +17,7 @@ public class Medico {
 
     private CPF cpf;
 
-    private String mome;
+    private String nome;
 
     private EmailUsuario emailUsuario;
 
@@ -23,25 +25,25 @@ public class Medico {
 
     private Endereco endereco;
 
-    private List<Consulta> consultas = new ArrayList<Consulta>();
+    @JsonIgnore
+    private List<Consulta> consultas =  new ArrayList<>();
 
     private boolean ativo;
 
-    public Medico(String crm, String mome, Especialidade especialidade, Endereco endereco) {
+    public Medico(String crm, String nome, Especialidade especialidade, Endereco endereco) {
         setCrm(crm);
-        setMome(mome);
+        setNome(nome);
         setEspecialidade(especialidade);
         setEndereco(endereco);
         setAtivo(true);
     }
 
     public boolean estaDisposnivel(LocalDateTime dataHora) {
-        if (consultas.isEmpty()) return true;
-        var disponivel = consultas.stream()
-                .filter(consulta -> consulta.getDataHora().isEqual(dataHora))
-                .findFirst();
+        if( consultas.isEmpty()) return true;
 
-        return disponivel.isEmpty();
+        return consultas.stream()
+                .noneMatch(consulta -> consulta.getStatusConsulta() == StatusConsulta.AGENDADO &&
+                        consulta.getDataHora().isEqual(dataHora));
     }
 
     public void desligarMedico() {
@@ -70,20 +72,12 @@ public class Medico {
         this.cpf = cpf;
     }
 
-    public String getMome() {
-        return mome;
+    public String getNome() {
+        return nome;
     }
 
-    public void setMome(String mome) {
-        this.mome = mome;
-    }
-
-    public EmailUsuario getEmail() {
-        return emailUsuario;
-    }
-
-    public void setEmail(EmailUsuario emailUsuario) {
-        this.emailUsuario = emailUsuario;
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     public Especialidade getEspecialidade() {
@@ -120,5 +114,9 @@ public class Medico {
 
     public List<Consulta> getConsultas() {
         return consultas;
+    }
+
+    public void setConsultas(List<Consulta> consultas) {
+        this.consultas = consultas;
     }
 }

@@ -2,6 +2,7 @@ package br.com.clinicaMedica.demo.domain.consulta;
 
 import br.com.clinicaMedica.demo.domain.medico.Medico;
 import br.com.clinicaMedica.demo.domain.paciente.Paciente;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,15 +21,25 @@ public class Consulta {
 
     private StatusConsulta statusConsulta;
 
+    public Consulta() {
+    }
+
     public Consulta(Paciente paciente, Medico medico, LocalDateTime dataHora) {
         agendarConsulta(paciente, medico, dataHora);
     }
 
+    public Consulta(Paciente paciente, Medico medico, LocalDateTime dataHora, StatusConsulta statusConsulta) {
+        this.paciente = paciente;
+        this.medico = medico;
+        this.dataHora = dataHora;
+        this.statusConsulta = statusConsulta;
+    }
+
     public void agendarConsulta(Paciente paciente, Medico medico, LocalDateTime dataHora) {
-        if (!paciente.estaDisponivel(dataHora)){
+        if (!paciente.estaDisponivel(dataHora)) {
             throw new RuntimeException("Paciente com consulta agendada para data e horário indicado");
         }
-        if (!medico.estaDisposnivel(dataHora)){
+        if (!medico.estaDisposnivel(dataHora)) {
             throw new RuntimeException("Médico com consulta agendada para data e horário indicado");
         }
         setPaciente(paciente);
@@ -51,9 +62,14 @@ public class Consulta {
     }
 
     public void setDataHora(LocalDateTime dataHora) {
+        if (dataHora == null || dataHora.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Data e hora da marcação tem que ser futuras.");
+        }
+
         int hora = dataHora.getHour();
-        if (hora < 7 || hora >= 18) {
-            throw new IllegalArgumentException("A consulta deve ser marcada entre 07:00 e 18:00.");
+        int minutos = dataHora.getMinute();
+        if (hora < 7 || (hora > 17) || (hora == 17 && minutos > 30)) {
+            throw new IllegalArgumentException("Os horários de consulta devem estar entre 7h e 17h30m.");
         }
         if (dataHora.getDayOfWeek() == java.time.DayOfWeek.SUNDAY) {
             throw new IllegalArgumentException("A consulta não pode ser marcada no domingo.");

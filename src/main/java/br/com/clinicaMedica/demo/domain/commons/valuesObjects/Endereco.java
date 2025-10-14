@@ -6,8 +6,6 @@ import lombok.Setter;
 
 import java.util.Set;
 
-@Getter
-@Setter
 @Embeddable
 public class Endereco {
 
@@ -30,6 +28,26 @@ public class Endereco {
     public Endereco(String cep, String estado) {
         setCep(cep);
         setEstado(estado);
+    }
+
+    public void setLogradouro(String logradouro) {
+        this.logradouro = logradouro;
+    }
+
+    public void setNumero(int numero) {
+        this.numero = numero;
+    }
+
+    public void setComplemento(String complemento) {
+        this.complemento = complemento;
+    }
+
+    public void setBairro(String bairro) {
+        this.bairro = bairro;
+    }
+
+    public void setCidade(String cidade) {
+        this.cidade = cidade;
     }
 
     public void setCep(String cep) {

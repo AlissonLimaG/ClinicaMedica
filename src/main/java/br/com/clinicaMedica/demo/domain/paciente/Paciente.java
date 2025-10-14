@@ -4,8 +4,11 @@ import br.com.clinicaMedica.demo.domain.commons.valuesObjects.CPF;
 import br.com.clinicaMedica.demo.domain.commons.valuesObjects.EmailUsuario;
 import br.com.clinicaMedica.demo.domain.commons.valuesObjects.Endereco;
 import br.com.clinicaMedica.demo.domain.consulta.Consulta;
+import br.com.clinicaMedica.demo.domain.consulta.StatusConsulta;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Paciente {
@@ -18,22 +21,22 @@ public class Paciente {
 
     private Endereco endereco;
 
-    private List<Consulta> consultas;
+    @JsonIgnore
+    private List<Consulta> consultas = new ArrayList<>();
 
     public Paciente(CPF cpf, String nome, EmailUsuario emailUsuario, Endereco endereco) {
         this.setCpf(cpf);
         this.setNome(nome);
-        this.setEmail(emailUsuario);
+        this.setEmailUsuario(emailUsuario);
         this.setEndereco(endereco);
     }
 
     public boolean estaDisponivel(LocalDateTime dataHora){
-        if( consultas == null) return true;
-        var disponivel = consultas.stream()
-                .filter(consulta -> consulta.getDataHora().isEqual(dataHora))
-                .findFirst();
+        if( consultas.isEmpty()) return true;
 
-        return disponivel.isEmpty();
+        return consultas.stream()
+                .noneMatch(consulta -> consulta.getStatusConsulta() == StatusConsulta.AGENDADO &&
+                        consulta.getDataHora().isEqual(dataHora));
     }
 
     public CPF getCpf() {
@@ -52,12 +55,12 @@ public class Paciente {
         this.nome = nome;
     }
 
-    public EmailUsuario getEmail() {
-        return emailUsuario;
+    public void setEmailUsuario(EmailUsuario emailUsuario) {
+        this.emailUsuario = emailUsuario;
     }
 
-    public void setEmail(EmailUsuario emailUsuario) {
-        this.emailUsuario = emailUsuario;
+    public void setConsultas(List<Consulta> consultas) {
+        this.consultas = consultas;
     }
 
     public Endereco getEndereco() {
@@ -75,4 +78,5 @@ public class Paciente {
     public EmailUsuario getEmailUsuario() {
         return emailUsuario;
     }
+
 }
